@@ -198,7 +198,7 @@ const I18N = {
     checkEmail:"Аккаунт создан. Подтвердите email по ссылке в письме и войдите.", regOk:"Регистрация завершена.",
     fillAll:"Заполните все поля.", pwShort:"Пароль — минимум 6 символов.", pwMismatch:"Пароли не совпадают.",
     badPhone:"Телефон в формате +77001234567.", wrongLogin:"Неверный email или пароль.", linkSent:"Ссылка отправлена на почту.",
-    footer:"Все права защищены"
+    footer:"Все права защищены", notMember:"Этот аккаунт не зарегистрирован на этой платформе. Пройдите регистрацию."
   },
   kz: {
     login:"Кіру", register:"Тіркелу", email:"Email", password:"Құпиясөз", password2:"Құпиясөзді қайталаңыз",
@@ -240,7 +240,7 @@ const I18N = {
     checkEmail:"Аккаунт ашылды. Хаттағы сілтеме арқылы email-ді растап, кіріңіз.", regOk:"Тіркелу аяқталды.",
     fillAll:"Барлық жолды толтырыңыз.", pwShort:"Құпиясөз кемінде 6 таңба.", pwMismatch:"Құпиясөздер сәйкес емес.",
     badPhone:"Телефон +77001234567 форматында.", wrongLogin:"Email немесе құпиясөз қате.", linkSent:"Сілтеме поштаға жіберілді.",
-    footer:"Барлық құқықтар қорғалған"
+    footer:"Барлық құқықтар қорғалған", notMember:"Бұл аккаунт осы платформада тіркелмеген. Тіркеуден өтіңіз."
   }
 };
 
@@ -360,6 +360,9 @@ async function boot(){
   S.user = session.user;
   let code = null; try { code = localStorage.getItem("kitchen_pending_code"); } catch(e){}
   const j = await sb.rpc("kitchen_join", { p_code: code || null });
+  if (j.data === "not_member") {
+    await sb.auth.signOut(); S.user = null; authView = "login"; renderAuth(); aMsg(t("notMember")); return;
+  }
   if (code && j.data !== "not_authenticated") { try { localStorage.removeItem("kitchen_pending_code"); } catch(e){} }
   const [prof, mem, adm, acc, secs, favs] = await Promise.all([
     sb.from("profiles").select("first_name,last_name,phone,email").eq("id", S.user.id).maybeSingle(),
