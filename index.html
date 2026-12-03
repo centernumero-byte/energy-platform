@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap&subset=cyrillic" rel="stylesheet">
 <meta name="theme-color" content="#19224a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Энергопрактики">
 <style>
 * {
   box-sizing: border-box;
@@ -463,6 +469,7 @@ body, body * { font-variant-numeric: lining-nums; }
       <button class="nav-item" data-section="access" onclick="showSection('access')"><span class="nav-icon">🔑</span> Доступы</button>
     </div>
 
+    <button class="nav-item" onclick="installApp()"><span class="nav-icon">📲</span> Установить приложение</button>
     <button class="nav-item logout" onclick="logoutUser()"><span class="nav-icon">🚪</span> Выйти</button>
   </aside>
 
@@ -1392,6 +1399,20 @@ async function boot() {
 }
 document.addEventListener("DOMContentLoaded", boot);
 
+
+/* ========= Установка приложения на телефон и компьютер ========= */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+window.addEventListener("appinstalled", () => { installEvt = null; });
+async function installApp(){
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (standalone) return alert("Приложение уже установлено на этом устройстве.");
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; return; }
+  alert("На iPhone/iPad: откройте сайт в Safari, нажмите кнопку «Поделиться» (квадрат со стрелкой) и выберите «На экран «Домой»». На компьютере: в Chrome или Edge нажмите значок установки в адресной строке.");
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(e => console.error("Service Worker:", e)); });
+}
 </script>
 </body>
 </html>
