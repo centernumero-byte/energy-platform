@@ -148,7 +148,7 @@ body {
   font-size: 52px; line-height: 1; color: #f2c94c;
   text-shadow: 0 0 20px rgba(239, 192, 62, 0.3);
 }
-.cards .card-content h3 { margin: 0 0 9px; font-family: PT Serif, Georgia, serif; font-size: 20px; line-height: 1.12; font-weight: 500; color: #f6d66c; }
+.cards .card-content h3 { overflow-wrap: anywhere; margin: 0 0 9px; font-family: PT Serif, Georgia, serif; font-size: 20px; line-height: 1.12; font-weight: 500; color: #f6d66c; }
 .cards .card-content p { margin: 0; font-size: 14px; line-height: 1.3; color: #eee5d0; }
 
 .card.has-material { border-color: #8fe3a1; }
@@ -642,15 +642,11 @@ function renderDirection(dir) {
     <div class="materials-page">
       <div class="materials-head"><h2>${d.icon} ${esc(DIR_NAME[dir])}</h2></div>
       ${dir === "secret_room" ? `<div class="materials-note" style="margin:-6px 0 16px;font-size:15px;">Проходите практики по порядку: сначала создайте комнату, затем возвращайтесь в неё для очищения, встречи с наставником и решения ситуаций.</div>` : ""}
-      ${list.map(p => `
-        <div class="material-row">
-          <div class="material-row-icon">${d.icon}</div>
-          <div class="material-row-body">
-            <div class="material-row-title">${esc(p.title)}</div>
-            <div class="material-row-meta">${p.min} мин · ${esc(p.source)}</div>
-          </div>
-          <button class="material-row-open" onclick="openPractice('${p.id}')">Открыть</button>
-        </div>`).join("")}
+      <div class="cards">${list.map(p => `
+        <div class="card method-card" onclick="openPractice('${p.id}')" role="button" tabindex="0">
+          <div class="card-icon">${d.icon}</div>
+          <div class="card-content"><h3>${esc(p.title)}</h3><p>${p.min} мин · ${esc(p.source)}</p></div>
+        </div>`).join("")}</div>
     </div>`;
 }
 
@@ -881,13 +877,11 @@ function renderPrograms() {
     <div class="materials-page">
       <div class="materials-head"><h2>📅 Программы 21 день</h2></div>
       <div class="materials-note" style="margin:-6px 0 16px;font-size:15px;">Каждый день — одна практика. Отмечайте выполненные дни: прогресс сохраняется.</div>
-      ${PROGRAMS.map(pr => `
-        <div class="material-row">
-          <div class="material-row-icon">📅</div>
-          <div class="material-row-body"><div class="material-row-title">${esc(pr.title)}</div>
-            <div class="material-row-meta">${esc(pr.intro)}</div></div>
-          <button class="material-row-open" onclick="openProgram('${pr.id}')">Открыть</button>
-        </div>`).join("")}
+      <div class="cards">${PROGRAMS.map(pr => `
+        <div class="card method-card" onclick="openProgram('${pr.id}')" role="button" tabindex="0">
+          <div class="card-icon">📅</div>
+          <div class="card-content"><h3>${esc(pr.title)}</h3></div>
+        </div>`).join("")}</div>
     </div>`;
 }
 async function loadProgress(programId) {
@@ -960,15 +954,13 @@ async function renderLibrary() {
       <div class="materials-head"><h2>📚 Библиотека практика</h2>
         ${ME.isAdmin ? `<button class="materials-add-btn" onclick="showLibManager()">+ Добавить книгу или материал</button>` : ""}</div>
       ${error ? `<div class="empty-table">Ошибка: ${esc(error.message)}</div>` : ""}
-      ${rows.length ? rows.map(r => `
-        <div class="material-row">
-          <div class="material-row-icon">📘</div>
-          <div class="material-row-body"><div class="material-row-title">${esc(r.title)}</div>
-            <div class="material-row-meta">${r.url ? "Ссылка добавлена" : "Ссылка пока не добавлена"}</div></div>
-          ${r.url ? `<a class="material-row-open" href="${esc(r.url)}" target="_blank" rel="noopener">Открыть</a>` : ""}
-          ${ME.isAdmin ? `<button class="material-row-open" style="background:rgba(255,255,255,.04);" onclick="showLibManager('${r.id}')">Изменить</button>
-                          <button class="material-row-open" style="background:rgba(255,255,255,.04);" onclick="deleteLib('${r.id}')">Удалить</button>` : ""}
-        </div>`).join("") : `<div class="empty-table">Библиотека пока пуста.</div>`}
+      ${rows.length ? `<div class="cards">${rows.map(r => `
+        <div class="card method-card" ${r.url ? `onclick="window.open('${esc(r.url)}','_blank','noopener')"` : ""} role="button" tabindex="0">
+          <div class="card-icon">📘</div>
+          <div class="card-content"><h3>${esc(r.title)}</h3>${r.url ? "" : "<p>Ссылка пока не добавлена</p>"}
+          ${ME.isAdmin ? `<p style="margin-top:10px;"><button class="material-row-open" style="background:rgba(255,255,255,.04);padding:4px 8px;font-size:12px;" onclick="event.stopPropagation();showLibManager('${r.id}')">Изменить</button>
+            <button class="material-row-open" style="background:rgba(255,255,255,.04);padding:4px 8px;font-size:12px;" onclick="event.stopPropagation();deleteLib('${r.id}')">Удалить</button></p>` : ""}</div>
+        </div>`).join("")}</div>` : `<div class="empty-table">Библиотека пока пуста.</div>`}
     </div>`;
 }
 function showLibManager(id) {
