@@ -12,7 +12,7 @@ window.ENERGY_DIRECTIONS = [
   { key: "subconscious", icon: "🌊", title: "Работа<br>с подсознанием",   sub: "Хоопонопоно, Сильва, Седона" },
   { key: "quantum",      icon: "✨", title: "Квантовые<br>техники",       sub: "Трансерфинг, Диспенза" },
   { key: "secret_room",  icon: "🗝", title: "Тайная<br>комната",          sub: "Внутреннее пространство" },
-  { key: "glitch",       icon: "🔢", title: "Глич-коды",                  sub: "Хаки реальности из простых вещей" },
+  { key: "glitch",       icon: "🪄", title: "Глич-коды",                  sub: "Хаки реальности из простых вещей" },
   { key: "programs",     icon: "📅", title: "Программы<br>21 день",       sub: "Курсы по дням" }
 ];
 
