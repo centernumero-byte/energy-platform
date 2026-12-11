@@ -441,6 +441,11 @@ textarea.material-manager-input { min-height: 90px; resize: vertical; font-famil
   .landing-card h1 { font-size: 32px; }
 }
 body, body * { font-variant-numeric: lining-nums; }
+/* ===================== БЛАНКИ ===================== */
+.bk-box .btn { display: inline-block; padding: 11px 16px; border-radius: 10px; border: 1px solid #d7aa31;
+  background: linear-gradient(90deg, #3d5fae, #2c4a8f); color: #f8d96d; cursor: pointer; font-size: 15px; font-family: inherit; }
+.bk-box .btn.ghost { background: transparent; color: #f8e7a8; border-color: rgba(225,180,52,.45); }
+.bk-box .muted { color: #c8bca4; }
 </style>
 </head>
 <body>
@@ -466,6 +471,7 @@ body, body * { font-variant-numeric: lining-nums; }
       <div class="nav-sep"></div>
       <button class="nav-item" data-section="journal" onclick="showSection('journal')"><span class="nav-icon">✎</span> Дневник практик</button>
       <button class="nav-item" data-section="library" onclick="showSection('library')"><span class="nav-icon">📚</span> Библиотека практика</button>
+      <button class="nav-item" data-section="blanks" onclick="showSection('blanks')"><span class="nav-icon">🖨️</span> Бланки для печати</button>
       <button class="nav-item" data-section="access" onclick="showSection('access')"><span class="nav-icon">🔑</span> Доступы</button>
     </div>
 
@@ -489,6 +495,8 @@ body, body * { font-variant-numeric: lining-nums; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="practices-data.js?v=2"></script>
+<script src="blanks.js?v=1"></script>
+<script src="blanks-energy.js?v=1"></script>
 <script>
 /* ============================================================
    ENERGY PLATFORM — основной код
@@ -590,6 +598,30 @@ function showSection(section) {
   if (section === "journal") return renderJournal();
   if (section === "library") return renderLibrary();
   if (section === "access") return renderAccess();
+  if (section === "blanks") return renderBlanks();
+}
+
+/* ---------- Бланки для печати ---------- */
+window.BLANKS_CTX = () => ({ lang: "ru", prefix: "energy", user: ME.user && ME.user.id, brand: "Телесные и энергетические практики", site: "energy.bncenter.kz", accent: "#3b4a9a" });
+const BLANK_ICONS = { energy_diary21: "📅", energy_session: "✎", energy_intention: "✨", energy_week: "☑" };
+function renderBlanks(id) {
+  if (!ME.isAdmin && !canAnyDir("practices") && !can("journal") && !can("library")) { content().innerHTML = lockedHtml("Бланки для печати"); return; }
+  if (id && Blanks.defs[id]) {
+    const d = Blanks.defs[id];
+    content().innerHTML = `<div class="dashboard-wrap">
+      <button class="material-manager-button" style="width:auto;margin:0 0 18px;" onclick="renderBlanks()">← Бланки для печати</button>
+      <div class="dashboard-head"><div><h2>${esc(d.title)}</h2></div></div>
+      <div data-blank="${id}"></div></div>`;
+    window.scrollTo(0, 0);
+    return Blanks.mountAll(content());
+  }
+  const cards = Object.keys(BLANK_ICONS).filter(k => Blanks.defs[k]).map(k => `
+    <div class="card method-card" onclick="renderBlanks('${k}')" role="button" tabindex="0">
+      <div class="card-icon">${BLANK_ICONS[k]}</div>
+      <div class="card-content"><h3>${esc(Blanks.defs[k].title)}</h3><p>Скачать PDF или заполнить онлайн</p></div>
+    </div>`).join("");
+  content().innerHTML = `<div class="dashboard-wrap"><div class="dashboard-head"><div><h2>Бланки для печати</h2>
+    <p>Скачайте и распечатайте или заполните онлайн</p></div></div><div class="cards">${cards}</div></div>`;
 }
 
 /* ---------- Главная: направления + срочная помощь ---------- */
