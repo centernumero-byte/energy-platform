@@ -459,8 +459,6 @@ body, body * { font-variant-numeric: lining-nums; }
     </div>
 
     <div class="nav">
-      <button class="nav-item active" data-section="home" onclick="showSection('home')"><span class="nav-icon">✧</span> Практики</button>
-      <div class="nav-sep"></div>
       <button class="nav-item" data-section="cleansing" onclick="showSection('cleansing')"><span class="nav-icon">🔥</span> Очищение</button>
       <button class="nav-item" data-section="energy" onclick="showSection('energy')"><span class="nav-icon">☯</span> Энергопрактики</button>
       <button class="nav-item" data-section="meditation" onclick="showSection('meditation')"><span class="nav-icon">🌙</span> Медитации</button>
@@ -626,15 +624,9 @@ function renderBlanks(id) {
 
 /* ---------- Главная: направления + срочная помощь ---------- */
 function renderHome() {
-  const cards = DIRS.map(d => `
-    <div class="card method-card" onclick="showSection('${d.key}')" role="button" tabindex="0">
-      <div class="card-icon">${d.icon}</div>
-      <div class="card-content"><h3>${d.title}</h3><p>${esc(d.sub)}</p></div>
-    </div>`).join("");
   const quick = window.ENERGY_QUICK.filter(id => PRACTICE[id]).map(id =>
     `<button class="quick-chip" onclick="openPractice('${id}')">${esc(PRACTICE[id].title)} · ${PRACTICE[id].min} мин</button>`).join("");
   content().innerHTML = `
-    <div class="cards">${cards}</div>
     <div class="quick-title">Срочная помощь — 5 минут</div>
     <div class="materials-note" style="margin-top:0;">Короткие практики, когда нужно быстро успокоиться, очиститься после тяжёлой встречи или собраться. Открываются вместе с доступом к разделу.</div>
     <div class="quick-row" style="margin-top:14px;">${quick}</div>`;
